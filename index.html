@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+
+    <style>
+        body {
+            background-color: #e3f2fd;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        .container {
+            background-color: white;
+            width: 320px;
+            margin: auto;
+            padding: 20px;
+            margin-top: 80px;
+            box-shadow: 0px 0px 15px gray;
+            border-radius: 10px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px;
+            width: 220px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        li {
+            margin: 10px;
+            list-style: none;
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 5px;
+        }
+
+        .delete-btn {
+            margin-left: 10px;
+            background-color: red;
+        }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Expense Tracker 💰</h1>
+
+    <input id="amount" type="text" placeholder="Amount"><br>
+    <input id="date" type="text" placeholder="Date"><br>
+    <input id="category" type="text" placeholder="Category"><br>
+
+    <button onclick="addExpense()">Add Expense</button>
+
+    <ul id="result"></ul>
+
+    <h3 id="total">Total: 0</h3>
+
+</div>
+
+<script>
+
+    var expenses = [];
+    var total = 0;
+
+    // Load saved data
+    window.onload = function () {
+        var data = localStorage.getItem("expenses");
+
+        if (data) {
+            expenses = JSON.parse(data);
+            renderAll();
+        }
+    };
+
+    function addExpense() {
+        var amount = document.getElementById("amount").value;
+        var date = document.getElementById("date").value;
+        var category = document.getElementById("category").value;
+
+        // ✅ Validation
+        if (amount === "" || date === "" || category === "") {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        var expense = {
+            id: Date.now(),   // unique ID 🔥
+            amount: Number(amount),
+            date: date,
+            category: category
+        };
+
+        expenses.push(expense);
+        saveData();
+        renderAll();
+
+        // Clear inputs
+        document.getElementById("amount").value = "";
+        document.getElementById("date").value = "";
+        document.getElementById("category").value = "";
+    }
+
+    function renderAll() {
+        var list = document.getElementById("result");
+        list.innerHTML = "";   // clear UI
+        total = 0;
+
+        expenses.forEach(function (exp) {
+
+            total += exp.amount;
+
+            var li = document.createElement("li");
+            li.innerText = exp.amount + " | " + exp.category + " | " + exp.date;
+
+            var delBtn = document.createElement("button");
+            delBtn.innerText = "Delete";
+            delBtn.className = "delete-btn";
+
+            delBtn.onclick = function () {
+                deleteExpense(exp.id);
+            };
+
+            li.appendChild(delBtn);
+            list.appendChild(li);
+        });
+
+        document.getElementById("total").innerText = "Total: " + total;
+    }
+
+    function deleteExpense(id) {
+        expenses = expenses.filter(function (exp) {
+            return exp.id !== id;
+        });
+
+        saveData();
+        renderAll();
+    }
+
+    function saveData() {
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+</script>
+
+</body>
+</html>
